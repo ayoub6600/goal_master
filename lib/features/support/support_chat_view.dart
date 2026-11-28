@@ -8,6 +8,7 @@ import 'package:goal_master/core/components/custom_failure_toast.dart';
 import 'package:goal_master/core/styles/app_colors.dart';
 import 'package:goal_master/features/support/support_repo.dart';
 import 'package:goal_master/features/support/support_voice.dart';
+import 'package:goal_master/features/voice/voice_call_launcher.dart';
 import 'package:image_picker/image_picker.dart';
 
 /// Customer service chat with the Goal Master team: text, photos, voice
@@ -504,6 +505,8 @@ class _SupportChatViewState extends State<SupportChatView>
             ),
           ],
         ),
+        // «كابتن أيوب على الخط»: call the captain instead of typing.
+        actions: const [VoiceCallButton()],
       ),
       body: Column(
         children: [

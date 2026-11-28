@@ -19,6 +19,10 @@ import 'package:goal_master/core/services/notification_navigation_service.dart';
 import 'package:goal_master/core/services/in_app_banner.dart';
 import 'package:goal_master/features/support/support_chat_view.dart';
 import 'package:goal_master/features/support/support_repo.dart';
+import 'package:goal_master/features/assistant/data/assistant_avatar_cache.dart';
+import 'package:goal_master/features/voice/incoming_voice_call_screen.dart';
+import 'package:goal_master/features/voice/voice_api.dart';
+import 'package:goal_master/features/voice/voice_call_screen.dart';
 import 'package:goal_master/core/services/push_notification_service.dart';
 import 'package:goal_master/core/services/service_locator.dart';
 import 'package:goal_master/features/location/data/repo/location_repo.dart';
@@ -79,6 +83,26 @@ void main() async {
   await PushNotificationService.initialize();
   await PushNotificationService.registerTokenIfLoggedIn();
 
+  // «كابتن أيوب يتصل»: rings arrive as `type: voice_call` pushes; the ring
+  // screen opens on top of whatever is showing.
+  VoiceRinger.configure(
+    navigatorKey: parentKey,
+    backend: () => VoiceApi(),
+    avatarUrl: () => AssistantAvatarCache.read().avatarUrl,
+    ready: _pastStartScreens,
+  );
+  FirebaseMessaging.onMessage.listen((message) {
+    VoiceRinger.handlePush(message.data);
+  });
+  WidgetsBinding.instance.addObserver(_VoiceResumeWatcher());
+  // Captain Ayoub's floating bubble stays off the call and ring screens.
+  var voiceScreens = 0;
+  VoiceScreenVisibility.open.addListener(() {
+    final now = VoiceScreenVisibility.open.value;
+    CaptainAyoubBubble.suppressed.value += now - voiceScreens;
+    voiceScreens = now;
+  });
+
   // App opened by tapping a notification while backgrounded (not terminated).
   FirebaseMessaging.onMessageOpenedApp
       .listen(NotificationNavigationService.handleMessageTap);
@@ -104,6 +128,32 @@ void main() async {
   // App launched fresh by tapping a notification (was fully terminated) —
   // handled after runApp so the router/navigator exists to push onto.
   NotificationNavigationService.handleInitialMessage();
+
+  // A ring whose push was lost (or arrived while the app was closed).
+  _checkIncomingVoiceCall();
+}
+
+/// Not on the splash / onboarding / login: a ring pushed there would be swept away by their redirects.
+bool _pastStartScreens() {
+  if (SharedPreferenceUtil.getString(PrefKey.login) != 'true') return false;
+  final path = AppRouter.router.routerDelegate.currentConfiguration.uri.path;
+  return path.isNotEmpty &&
+      path != RoutesKeys.kSplashView &&
+      path != RoutesKeys.kOnboarding &&
+      path != RoutesKeys.kLogin;
+}
+
+void _checkIncomingVoiceCall() {
+  if (SharedPreferenceUtil.getString(PrefKey.login) != 'true') return;
+  VoiceRinger.checkIncoming();
+}
+
+/// On every return to the app: is Captain Ayoub ringing? (`GET voice/calls/incoming`, at most every 30 s.)
+class _VoiceResumeWatcher with WidgetsBindingObserver {
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _checkIncomingVoiceCall();
+  }
 }
 
 Future<void> _initializeNotifications() async {

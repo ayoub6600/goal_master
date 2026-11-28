@@ -7,6 +7,7 @@ import 'package:goal_master/core/styles/spaces.dart';
 import 'package:goal_master/features/booking/data/model/booking_history_response.dart';
 import 'package:goal_master/features/booking/presentation/view/widgets/build_details_section.dart';
 import 'package:goal_master/features/booking/presentation/view/widgets/build_header_image.dart';
+import 'package:goal_master/features/voice/friends/booking_group_picker.dart';
 
 class BookingItemsDetails extends StatelessWidget {
   const BookingItemsDetails({super.key, required this.booking});
@@ -25,6 +26,9 @@ class BookingItemsDetails extends StatelessWidget {
               BuildDetailsSection(
                 booking: booking,
               ),
+              if (BookingGroupPicker.appliesTo(booking))
+                BookingGroupPicker(booking: booking),
+              HeightSpace(16.h),
             ],
           ),
         ),

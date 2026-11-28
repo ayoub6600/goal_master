@@ -9,6 +9,7 @@ import 'package:goal_master/features/assistant/presentation/view/widgets/assista
 import 'package:goal_master/features/assistant/presentation/view/widgets/assistant_message_bubble.dart';
 import 'package:goal_master/features/assistant/presentation/view/widgets/assistant_typing_indicator.dart';
 import 'package:goal_master/core/components/skeletons.dart';
+import 'package:goal_master/features/voice/voice_call_launcher.dart';
 
 class AssistantChatView extends StatefulWidget {
   const AssistantChatView({super.key});
@@ -124,6 +125,8 @@ class _AssistantChatViewState extends State<AssistantChatView> {
               previous.assistantName != current.assistantName,
           builder: (context, state) => Text(state.assistantName),
         ),
+        // «كابتن أيوب على الخط»: a live voice call with the same captain.
+        actions: const [VoiceCallButton()],
       ),
       body: BlocConsumer<AssistantChatCubit, AssistantChatState>(
         listener: (context, state) {

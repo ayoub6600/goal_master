@@ -31,4 +31,5 @@ class RoutesKeys {
   static const kSupportChat = "/kSupportChat";
   static const kCoins = "/kCoins";
   static const kGamesRewards = "/kGamesRewards";
+  static const kVoiceFriends = "/kVoiceFriends";
 }

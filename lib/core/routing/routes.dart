@@ -73,6 +73,7 @@ import 'package:goal_master/features/profile/presentation/view/profile_view.dart
 import 'package:goal_master/features/profile/presentation/view/update_profile_view.dart';
 import 'package:goal_master/features/splash/presentation/view/splash_view.dart';
 import 'package:goal_master/features/support/support_chat_view.dart';
+import 'package:goal_master/features/voice/friends/friends_groups_view.dart';
 
 import 'app_router.dart';
 
@@ -461,6 +462,16 @@ List<RouteBase> appRoutes = [
       context: context,
       state: state,
       child: const SupportChatView(),
+    ),
+  ),
+  //FriendsGroupsView — «أصحابي وفرقي» (friends + groups for match reminders).
+  GoRoute(
+    parentNavigatorKey: parentKey,
+    path: RoutesKeys.kVoiceFriends,
+    pageBuilder: (context, state) => buildPageWithDefaultTransition<void>(
+      context: context,
+      state: state,
+      child: const FriendsGroupsView(),
     ),
   ),
   //CoinsView — CoinsCubit is provided app-wide in main.dart, no

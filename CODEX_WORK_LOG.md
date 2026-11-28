@@ -7082,3 +7082,12 @@ deployed; dev DB not migrated.
 - **Support chat:** «يكتب الآن…» both ways; red unread count on «حسابك» and «خدمة العملاء», refreshed at start, on resume and every minute (`SupportUnreadWatcher`).
 - Admin Goal: monitoring center, chat search/assignment/notes, push-enable banner, no zoom on the reply box.
 - Versions: customer 1.4.9+115, manager 1.7.3+14.
+
+## 2026-11-28 — «كابتن أيوب على الخط»: AI voice calls (Gemini Live)
+
+- Design/contract: `goal-master-web/docs/voice-assistant/SPEC.md`, exact JSON in `API.md`. Ported from Otlob «فريق أطلب» / FaceCar (phone ↔ Gemini Live directly with a single-use ephemeral token that locks prompt, tools and voice; key only on the server).
+- Customer: call Captain Ayoub from his chat and from «خدمة العملاء»; books, explains the app, remembers the customer; first minute free then a per-minute price from the wallet (server-measured, charged once); «أصحابي وفرقي» (friends by name + phone, groups with/against/split), link a booking to a group → reminder 30 min before to everyone with the app; he can call before the match.
+- Venue manager: Captain Ayoub rings the manager for pay-on-arrival bookings (risk explained and OK recorded once per venue); manager's own voice assistant on a monthly plan (book for a named customer, remembers phones, today's schedule, unpaid monthly amounts).
+- Admin Goal → «كابتن أيوب على الخط»: switch, free-key allowlist, voice (default Fenrir), persona, do/don't, knowledge, «علّم كابتن أيوب», prices/limits, manager plan, usage dashboard (per user / venue / manager / day, est. Google cost), calls log with transcripts.
+- Native echo-cancelled audio: iOS `CallAudio` in AppDelegate (VoiceProcessingIO), Android `CallAudio.kt` + `CallService.kt` (foreground microphone). One Google key only (no multi-account rotation — against Gemini terms); allowlist while on the free tier.
+- Versions: customer 1.5.0+116, manager 1.8.0+15.

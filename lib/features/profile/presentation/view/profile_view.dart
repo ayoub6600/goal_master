@@ -97,6 +97,17 @@ class ProfileView extends StatelessWidget {
                     ),
                     HeightSpace(8.h),
                     ProfileItem(
+                      title: "أصحابي وفرقي",
+                      icon: Assets.imagesPngImageProfile,
+                      onTap: () => push(RoutesKeys.kVoiceFriends, context),
+                    ),
+                    Container(
+                      width: double.infinity,
+                      color: Color(0xffDADEE3),
+                      height: 1.h,
+                    ),
+                    HeightSpace(8.h),
+                    ProfileItem(
                       title: "تغيير كلمة المرور",
                       icon: Assets.imagesPngImageKey,
                       onTap: () {

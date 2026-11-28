@@ -80,6 +80,9 @@ class Booking {
   /// null for one still active, or one paid on arrival.
   final BookingCancellation? cancellation;
 
+  /// The player's group linked to this booking («المجموعة», Captain Ayoub reminds it before the match), if any.
+  final int? groupId;
+
   Booking({
     required this.id,
     required this.branch,
@@ -102,6 +105,7 @@ class Booking {
     required this.category,
     this.series,
     this.cancellation,
+    this.groupId,
   });
 
   bool get isPartOfSeries => series != null;
@@ -140,6 +144,7 @@ class Booking {
           ? BookingCancellation.fromJson(
               json['cancellation'] as Map<String, dynamic>)
           : null,
+      groupId: _groupId(json),
     );
   }
 }
@@ -226,6 +231,14 @@ double _asDouble(dynamic value) {
   if (value is double) return value;
   if (value is int) return value.toDouble();
   return double.tryParse(value?.toString() ?? '') ?? 0;
+}
+
+/// `group_id`, or `group: {id}` — whichever the endpoint sends; null when none.
+int? _groupId(Map<String, dynamic> json) {
+  final raw = json['group_id'] ??
+      (json['group'] is Map ? (json['group'] as Map)['id'] : null);
+  final id = _asInt(raw);
+  return id > 0 ? id : null;
 }
 
 /// Reads `payment_status` whichever way the endpoint that sent it spells it.
