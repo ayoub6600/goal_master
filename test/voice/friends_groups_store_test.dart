@@ -184,7 +184,7 @@ void main() {
         'balance': 10,
         'max_seconds_now': 300,
       });
-      expect(find.text('الدقيقة الأولى مجانًا، بعدها 0.25 د.ل/دقيقة'), findsOneWidget);
+      expect(find.text('باقي لك اليوم 60 ث مجانًا، بعدها الدقيقة بـ 0.25 د.ل'), findsOneWidget);
       expect(find.text('اتصل الآن'), findsOneWidget);
       expect(find.textContaining('رصيدك 10 د.ل'), findsOneWidget);
     });

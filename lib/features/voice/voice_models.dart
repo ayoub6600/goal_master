@@ -41,7 +41,8 @@ class VoiceConfig {
       reasonCode: voiceStr(j['reason_code'] ?? j['code']) ?? (_arabic(rawReason) ? null : rawReason),
       voiceName: voiceStr(j['voice_name']) ?? 'كابتن أيوب',
       avatarUrl: voiceStr(j['avatar_url']),
-      freeSeconds: voiceInt(j['free_seconds'], 60),
+      // Round 2: the free time is once a day, so the config says what is LEFT today (older servers: free_seconds).
+      freeSeconds: voiceInt(j['free_seconds_left_today'] ?? j['free_seconds'], 60),
       pricePerMinute: voiceDouble(j['price_per_minute']),
       balance: voiceDouble(j['balance']),
       maxSecondsNow: voiceInt(j['max_seconds_now']),
@@ -89,17 +90,16 @@ String voiceMoney(double v) {
   return s.contains('.') ? s.replaceFirst(RegExp(r'\.?0+$'), '') : s;
 }
 
-/// The cost line shown before and during a call.
-String voiceCostLine(int freeSeconds, double pricePerMinute) {
-  final price = '${voiceMoney(pricePerMinute)} د.ل/دقيقة';
-  if (pricePerMinute <= 0) return freeSeconds > 0 ? 'المكالمة مجانية' : '';
-  if (freeSeconds <= 0) return price;
-  final free = freeSeconds == 60
-      ? 'الدقيقة الأولى مجانًا'
-      : freeSeconds % 60 == 0
-          ? 'أول ${freeSeconds ~/ 60} دقايق مجانًا'
-          : 'أول $freeSeconds ثانية مجانًا';
-  return '$free، بعدها $price';
+/// «الدقيقة بـ 0.25 د.ل».
+String voicePriceLine(double pricePerMinute) => 'الدقيقة بـ ${voiceMoney(pricePerMinute)} د.ل';
+
+/// The cost line before and during a call. The free time is once per DAY (API.md «Round 2»), so [freeSecondsLeft] is
+/// what is left of today's: «باقي لك اليوم 45 ث مجانًا، بعدها الدقيقة بـ 0.25 د.ل», or the price alone once it is used.
+String voiceCostLine(int freeSecondsLeft, double pricePerMinute) {
+  if (pricePerMinute <= 0) return freeSecondsLeft > 0 ? 'المكالمة مجانية' : '';
+  final price = voicePriceLine(pricePerMinute);
+  if (freeSecondsLeft <= 0) return price;
+  return 'باقي لك اليوم $freeSecondsLeft ث مجانًا، بعدها $price';
 }
 
 // ---------------- «أصحابي وفرقي» ----------------

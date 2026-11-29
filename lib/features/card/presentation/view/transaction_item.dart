@@ -4,6 +4,12 @@ import 'package:goal_master/core/utils/arabic_dates.dart';
 import 'package:goal_master/features/balance/data/model/transactions_response.dart';
 import 'package:intl/intl.dart';
 
+/// A «كابتن أيوب على الخط» call charged to the wallet: the server writes `voice:<session_id>` as the description
+/// (API.md §2 `end`). The row reads as the call, never as the raw session id.
+const voiceCallWalletLabel = '📞 مكالمة مع كابتن أيوب';
+
+bool isVoiceCallTransaction(String? description) => description?.trim().startsWith('voice:') == true;
+
 class TransactionItem extends StatelessWidget {
   const TransactionItem({super.key, required this.transaction});
   final Transaction transaction;
@@ -30,7 +36,10 @@ class TransactionItem extends StatelessWidget {
       (_description.startsWith('دفعة حجز') ||
           _description.startsWith('دفع الحجز'));
 
+  bool get _isVoiceCall => isVoiceCallTransaction(transaction.description);
+
   String get _transactionTypeLabel {
+    if (_isVoiceCall) return 'مكالمة';
     if (_isBookingRefund) return 'استرجاع حجز';
     if (_isBookingPayment) return 'دفع حجز';
     switch (transaction.type) {
@@ -48,6 +57,7 @@ class TransactionItem extends StatelessWidget {
   }
 
   Color get _transactionTypeColor {
+    if (_isVoiceCall) return const Color(0xFF2BB673);
     if (_isBookingRefund) return Colors.teal;
     if (_isBookingPayment) return Colors.blueGrey;
     switch (transaction.type) {
@@ -66,6 +76,7 @@ class TransactionItem extends StatelessWidget {
 
   /// What the row is, in the customer's words.
   String _title(bool isCredit) {
+    if (_isVoiceCall) return voiceCallWalletLabel;
     if (_isBookingRefund) return 'استرجاع';
     if (_isBookingPayment) return 'دفع حجز';
     if (_isOnlineTopUp) return 'شحن بالبطاقة';
@@ -95,6 +106,7 @@ class TransactionItem extends StatelessWidget {
       }
       return 'لا يوجد وصف';
     }
+    if (_isVoiceCall) return 'مكالمة مع كابتن أيوب';
     if (description.startsWith('lypay:')) {
       return 'تحويل مصرفي • ${description.substring(6)}';
     }

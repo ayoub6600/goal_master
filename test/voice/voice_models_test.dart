@@ -119,7 +119,7 @@ void main() {
           'max_seconds_now': 300,
         }
       });
-      expect(c.costLine, 'الدقيقة الأولى مجانًا، بعدها 0.25 د.ل/دقيقة');
+      expect(c.costLine, 'باقي لك اليوم 60 ث مجانًا، بعدها الدقيقة بـ 0.25 د.ل');
       expect(c.lengthHint, 'المكالمة لحد 5 دقايق');
       expect(c.needsTopUp, isFalse);
     });
@@ -164,11 +164,18 @@ void main() {
       expect(voiceMoney(1), '1');
       expect(voiceMoney(1.5), '1.5');
       expect(voiceMoney(10.125), '10.125');
-      expect(voiceCostLine(60, 0.5), 'الدقيقة الأولى مجانًا، بعدها 0.5 د.ل/دقيقة');
-      expect(voiceCostLine(120, 1), 'أول 2 دقايق مجانًا، بعدها 1 د.ل/دقيقة');
-      expect(voiceCostLine(30, 1), 'أول 30 ثانية مجانًا، بعدها 1 د.ل/دقيقة');
-      expect(voiceCostLine(0, 0.25), '0.25 د.ل/دقيقة');
+      expect(voiceCostLine(60, 0.5), 'باقي لك اليوم 60 ث مجانًا، بعدها الدقيقة بـ 0.5 د.ل');
+      expect(voiceCostLine(45, 1), 'باقي لك اليوم 45 ث مجانًا، بعدها الدقيقة بـ 1 د.ل');
+      expect(voiceCostLine(0, 0.25), 'الدقيقة بـ 0.25 د.ل');
       expect(voiceCostLine(60, 0), 'المكالمة مجانية');
+    });
+
+    test('Round 2: the free time left TODAY wins over the per-call free_seconds', () {
+      final c = VoiceConfig.fromJson({'enabled': true, 'can_call': true, 'free_seconds': 60, 'free_seconds_left_today': 15, 'price_per_minute': 0.25});
+      expect(c.freeSeconds, 15);
+      expect(c.costLine, 'باقي لك اليوم 15 ث مجانًا، بعدها الدقيقة بـ 0.25 د.ل');
+      final used = VoiceConfig.fromJson({'enabled': true, 'can_call': true, 'free_seconds': 60, 'free_seconds_left_today': 0, 'price_per_minute': 0.25});
+      expect(used.costLine, 'الدقيقة بـ 0.25 د.ل');
     });
   });
 
