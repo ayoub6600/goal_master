@@ -311,6 +311,23 @@ void main() {
     expect(backend.ends.single['transcript'].last, containsPair('name', 'venue_slots'));
   });
 
+  test('captions: the player\'s words are cleaned (Persian folded, other scripts «…»); his own are not', () async {
+    final c = await live();
+    for (final t in ['نبي ', 'یک ', '明天', ' 下午', ' ساعة']) {
+      line!.server({
+        'serverContent': {
+          'inputTranscription': {'text': t}
+        }
+      });
+      await settle();
+    }
+    expect(c.captions.single.role, 'user');
+    expect(c.captions.single.text, 'نبي يك … ساعة');
+    await c.hangUp();
+    final said = (backend.ends.single['transcript'] as List).first as Map;
+    expect(said['text'], 'نبي يك … ساعة', reason: 'the transcript gets the cleaned words too');
+  });
+
   test('end_call is handled on the phone: hang up once the goodbye has played', () async {
     final c = await live();
     line!.server({
@@ -815,7 +832,7 @@ void main() {
         });
         await tester.pump(const Duration(milliseconds: 600));
         expect(find.text('تفاصيل الحجز — نأكد؟'), findsOneWidget);
-        expect(find.text('في انتظار التأكيد'), findsOneWidget);
+        expect(find.text('في انتظار تأكيدك'), findsOneWidget);
         expect(find.text(VoiceCallTexts.speakerForCards), findsOneWidget);
         expect(find.byIcon(Icons.call_end_rounded), findsOneWidget);
         await tester.tap(find.text(VoiceCallTexts.speakerForCards));

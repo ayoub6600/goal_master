@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:goal_master/features/voice/call_audio.dart';
 import 'package:goal_master/features/voice/call_quality.dart';
+import 'package:goal_master/features/voice/caption_sanitizer.dart';
 import 'package:goal_master/features/voice/live_protocol.dart';
 import 'package:goal_master/features/voice/mic_boost.dart';
 import 'package:goal_master/features/voice/tool_display.dart';
@@ -802,6 +803,12 @@ class VoiceCallController extends ChangeNotifier {
   }
 
   void _caption(String role, String text) {
+    // The player's words as Gemini heard them: Persian letters folded, other scripts «…» (API.md «Round 3»).
+    if (role == 'user') {
+      final last = _log.lines.isNotEmpty && _log.lines.last.role == 'user' ? _log.lines.last.text : '';
+      text = sanitizeCaptionAfter(last, text);
+      if (text.isEmpty) return;
+    }
     _log.add(role, text);
     captions = List.of(_log.lines.length > 6 ? _log.lines.sublist(_log.lines.length - 6) : _log.lines);
   }

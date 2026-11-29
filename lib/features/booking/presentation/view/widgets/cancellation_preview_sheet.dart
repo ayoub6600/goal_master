@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:goal_master/core/components/custom_failure_toast.dart';
 import 'package:goal_master/core/services/service_locator.dart';
 import 'package:goal_master/core/styles/app_colors.dart';
 import 'package:goal_master/features/booking/data/model/cancellation_quote.dart';
@@ -64,6 +65,7 @@ class _CancellationPreviewSheetState extends State<CancellationPreviewSheet> {
   }
 
   Future<void> _confirm() async {
+    if (_working) return; // one request: a second tap while it runs does nothing
     setState(() => _working = true);
 
     final result =
@@ -73,8 +75,15 @@ class _CancellationPreviewSheetState extends State<CancellationPreviewSheet> {
     setState(() => _working = false);
 
     result.fold(
-      (failure) => ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(failure.errMessage))),
+      // A SnackBar from here showed on the page BEHIND this sheet, where
+      // nobody saw it: the sheet closes and the server's own message shows
+      // as a toast over everything.
+      (failure) {
+        Navigator.of(context).pop(false);
+        showCustomFailureToast(failure.errMessage.trim().isEmpty
+            ? 'ما قدرناش نلغوا الحجز، حاول مرة ثانية'
+            : failure.errMessage);
+      },
       (_) => Navigator.of(context).pop(true),
     );
   }
@@ -160,11 +169,30 @@ class _CancellationPreviewSheetState extends State<CancellationPreviewSheet> {
         Row(children: [
           Expanded(
             child: ElevatedButton(
-              style:
-                  ElevatedButton.styleFrom(backgroundColor: AppColors.redcolor),
+              style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.redcolor,
+                  // Still red while it runs, so the spinner reads.
+                  disabledBackgroundColor:
+                      AppColors.redcolor.withValues(alpha: 0.7)),
               onPressed: _working ? null : _confirm,
-              child: Text(_working ? 'جاري الإلغاء…' : 'تأكيد الإلغاء',
-                  style: const TextStyle(color: Colors.white)),
+              child: _working
+                  ? const Row(mainAxisSize: MainAxisSize.min, children: [
+                      SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(
+                            strokeWidth: 2, color: Colors.white),
+                      ),
+                      SizedBox(width: 8),
+                      Flexible(
+                        child: Text('جاري الإلغاء…',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: Colors.white)),
+                      ),
+                    ])
+                  : const Text('تأكيد الإلغاء',
+                      style: TextStyle(color: Colors.white)),
             ),
           ),
           SizedBox(width: 10.w),
